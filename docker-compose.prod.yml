@@ -1,0 +1,12 @@
+# 生产 / AWS 部署用：不暴露 PostgreSQL，多 worker 高并发
+# 使用：docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  db:
+    ports: []
+  app:
+    restart: unless-stopped
+    environment:
+      WORKERS: "8"
+      POOL_MIN_SIZE: "15"
+      POOL_MAX_SIZE: "50"

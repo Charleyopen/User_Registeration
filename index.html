@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户注册系统接口 - 登录与注册</title>
+  <style>
+    :root {
+      --klein: #002FA7;
+      --klein-light: #1e4dbb;
+      --klein-glow: rgba(0, 47, 167, 0.4);
+      --metal: #c4c8cc;
+      --metal-dark: #8a8e92;
+      --metal-bg: linear-gradient(145deg, #2a2d32 0%, #1a1d21 100%);
+      --metal-border: linear-gradient(135deg, #4a4e54 0%, #2a2e32 50%, #3a3e44 100%);
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-card: rgba(255, 255, 255, 0.06);
+      --text: #e8eaed;
+      --text-muted: #9aa0a6;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+      --safe-top: env(safe-area-inset-top, 0);
+      --safe-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: var(--metal-bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 47, 167, 0.15), transparent),
+        var(--metal-bg);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 0 16px 24px;
+      padding-top: calc(20px + var(--safe-top));
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .page {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 20px 0;
+    }
+    .brand h1 {
+      font-size: clamp(1.25rem, 4vw, 1.6rem);
+      font-weight: 600;
+      margin: 0;
+      background: linear-gradient(135deg, var(--metal) 0%, var(--klein) 50%, var(--metal) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.02em;
+    }
+    .brand p {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--metal);
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      background: var(--klein);
+      border-radius: 2px;
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    label:first-of-type { margin-top: 0; }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 4px;
+      font-size: 16px;
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input::placeholder, select { color: var(--text-muted); }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--klein);
+      box-shadow: 0 0 0 3px var(--klein-glow);
+    }
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239aa0a6' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .required { color: #f87171; font-weight: normal; font-size: 0.8em; }
+    .optional { color: var(--metal-dark); font-weight: normal; font-size: 0.8em; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button {
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      transition: transform 0.15s, box-shadow 0.2s;
+      min-height: 44px;
+    }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: linear-gradient(135deg, var(--klein-light) 0%, var(--klein) 100%);
+      color: #fff;
+      box-shadow: 0 2px 12px var(--klein-glow);
+    }
+    button.primary:hover {
+      box-shadow: 0 4px 20px var(--klein-glow);
+    }
+    button.secondary {
+      background: linear-gradient(145deg, #3a3e44 0%, #2a2e32 100%);
+      color: var(--metal);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    button.secondary:hover {
+      background: linear-gradient(145deg, #4a4e54 0%, #3a3e44 100%);
+      color: var(--text);
+    }
+
+    #currentUserBox {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(0, 47, 167, 0.12);
+      border: 1px solid rgba(0, 47, 167, 0.25);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+    #currentUserText { color: var(--metal); font-size: 0.95rem; }
+    #btnLogout { margin-left: 0; }
+
+    #result, #registerResult {
+      margin-top: 12px;
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      white-space: pre-wrap;
+      font-size: 13px;
+      font-family: ui-monospace, monospace;
+      min-height: 44px;
+      color: var(--text-muted);
+    }
+    .success { color: #34d399; font-weight: 500; }
+    .error { color: #f87171; }
+    #statusPing, #statusLogin, #statusRegister, #statusMe { margin-top: 8px; font-size: 0.9rem; }
+
+    .hint { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; }
+    #missingHint { margin-bottom: 12px; }
+
+    @media (min-width: 600px) {
+      body { padding: 24px 24px 32px; }
+      .card { padding: 24px; }
+      .brand { margin-bottom: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="brand">
+      <h1>用户注册系统接口</h1>
+      <p>登录 · 注册 · 用户管理</p>
+    </header>
+
+    <section class="card">
+      <h2 class="card-title">后端地址</h2>
+      <input type="text" id="baseUrl" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000">
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">当前登录状态</h2>
+      <div id="currentUserBox">
+        <span id="currentUserText">未登录</span>
+        <button id="btnLogout" class="secondary" style="display:none;">退出登录</button>
+      </div>
+      <p id="statusMe"></p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">连通性验证</h2>
+      <button id="btnPing" class="primary">请求 /api/ping</button>
+      <p id="statusPing"></p>
+      <div id="result">点击按钮后在此显示结果</div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">登录</h2>
+      <label>账号</label>
+      <input type="text" id="loginUsername" placeholder="账号" autocomplete="username">
+      <label>密码</label>
+      <input type="password" id="loginPassword" placeholder="密码" autocomplete="current-password">
+      <div class="btn-row">
+        <button id="btnLogin" class="primary">登录</button>
+      </div>
+      <p id="statusLogin"></p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">注册用户</h2>
+      <p class="hint">必填：账号、密码；其余选填，未填将使用默认值。</p>
+      <p id="missingHint" class="error" style="display:none;"></p>
+
+      <label>账号 <span class="required">必填</span></label>
+      <input type="text" id="regUsername" placeholder="请输入账号" autocomplete="username">
+      <label>密码 <span class="required">必填</span></label>
+      <input type="password" id="regPassword" placeholder="请输入密码" autocomplete="new-password">
+      <label>邮箱 <span class="optional">选填</span></label>
+      <input type="text" id="regEmail" placeholder="选填" autocomplete="email">
+      <label>手机号 <span class="optional">选填</span></label>
+      <input type="tel" id="regPhone" placeholder="选填" autocomplete="tel">
+      <label>昵称 <span class="optional">选填</span></label>
+      <input type="text" id="regNickname" placeholder="选填" autocomplete="nickname">
+      <label>性别 <span class="optional">选填</span></label>
+      <select id="regGender">
+        <option value="">未设置（默认）</option>
+        <option value="男">男</option>
+        <option value="女">女</option>
+      </select>
+      <label>生日 <span class="optional">选填</span></label>
+      <input type="date" id="regBirthday">
+
+      <div class="btn-row">
+        <button id="btnRegister" class="primary">注册</button>
+        <button id="btnUsers" class="secondary">查看已注册用户</button>
+        <button id="btnCount" class="secondary">查询用户数量</button>
+      </div>
+      <p id="statusRegister"></p>
+      <div id="registerResult"></div>
+    </section>
+  </div>
+
+  <script>
+    var TOKEN_KEY = "miniapi_token";
+
+    function getBase() {
+      return (document.getElementById("baseUrl").value || "").replace(/\/$/, "");
+    }
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY);
+    }
+
+    function setToken(token) {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    }
+
+    function updateUserUI(user) {
+      var box = document.getElementById("currentUserText");
+      var btn = document.getElementById("btnLogout");
+      if (user) {
+        box.textContent = "已登录：" + (user.nickname && user.nickname !== "未填写" ? user.nickname : user.username) + "（" + user.username + "）";
+        btn.style.display = "inline-block";
+      } else {
+        box.textContent = "未登录";
+        btn.style.display = "none";
+      }
+    }
+
+    function fetchMe() {
+      var token = getToken();
+      if (!token) {
+        updateUserUI(null);
+        return Promise.resolve();
+      }
+      return fetch(getBase() + "/api/me", {
+        headers: { "Authorization": "Bearer " + token }
+      }).then(function (res) {
+        if (res.ok) return res.json().then(updateUserUI);
+        setToken(null);
+        updateUserUI(null);
+      }).catch(function () {
+        setToken(null);
+        updateUserUI(null);
+      });
+    }
+
+    document.getElementById("btnLogout").addEventListener("click", function () {
+      setToken(null);
+      updateUserUI(null);
+      document.getElementById("statusMe").textContent = "已退出登录";
+      document.getElementById("statusMe").className = "success";
+    });
+
+    // 登录
+    document.getElementById("btnLogin").addEventListener("click", function () {
+      var base = getBase();
+      var username = (document.getElementById("loginUsername").value || "").trim();
+      var password = document.getElementById("loginPassword").value || "";
+      var statusEl = document.getElementById("statusLogin");
+      if (!username || !password) {
+        statusEl.textContent = "请输入账号和密码";
+        statusEl.className = "error";
+        return;
+      }
+      statusEl.textContent = "登录中…";
+      statusEl.className = "";
+      fetch(base + "/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: username, password: password })
+      })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            if (res.ok) {
+              setToken(data.access_token);
+              updateUserUI(data.user);
+              statusEl.textContent = "登录成功";
+              statusEl.className = "success";
+              document.getElementById("loginPassword").value = "";
+            } else {
+              statusEl.textContent = data.detail || "登录失败";
+              statusEl.className = "error";
+            }
+          });
+        })
+        .catch(function (err) {
+          statusEl.textContent = "请求失败";
+          statusEl.className = "error";
+        });
+    });
+
+    // 页面加载时恢复登录状态
+    fetchMe();
+
+    // 连通性验证
+    document.getElementById("btnPing").addEventListener("click", function () {
+      var url = getBase() + "/api/ping";
+      var statusEl = document.getElementById("statusPing");
+      var resultEl = document.getElementById("result");
+      statusEl.textContent = "请求中…";
+      statusEl.className = "";
+      resultEl.textContent = "";
+      fetch(url)
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          statusEl.textContent = "成功";
+          statusEl.className = "success";
+          resultEl.textContent = JSON.stringify(data, null, 2);
+        })
+        .catch(function (err) {
+          statusEl.textContent = "请求失败（请确认后端已启动）";
+          statusEl.className = "error";
+          resultEl.textContent = err.message || String(err);
+        });
+    });
+
+    // 注册：必填校验，并提示“还差哪些”
+    document.getElementById("btnRegister").addEventListener("click", function () {
+      var base = getBase();
+      var username = (document.getElementById("regUsername").value || "").trim();
+      var password = document.getElementById("regPassword").value || "";
+      var email = (document.getElementById("regEmail").value || "").trim();
+      var phone = (document.getElementById("regPhone").value || "").trim();
+      var nickname = (document.getElementById("regNickname").value || "").trim();
+      var gender = (document.getElementById("regGender").value || "").trim();
+      var birthday = (document.getElementById("regBirthday").value || "").trim();
+
+      var statusEl = document.getElementById("statusRegister");
+      var resultEl = document.getElementById("registerResult");
+      var missingHint = document.getElementById("missingHint");
+
+      var missing = [];
+      if (!username) missing.push("账号");
+      if (!password) missing.push("密码");
+
+      if (missing.length > 0) {
+        missingHint.style.display = "block";
+        missingHint.textContent = "还差必填项：" + missing.join("、");
+        statusEl.textContent = "";
+        statusEl.className = "";
+        resultEl.textContent = "";
+        return;
+      }
+      missingHint.style.display = "none";
+
+      statusEl.textContent = "提交中…";
+      statusEl.className = "";
+      resultEl.textContent = "";
+
+      var body = {
+        username: username,
+        password: password,
+        email: email || null,
+        phone: phone || null,
+        nickname: nickname || null,
+        gender: gender || null,
+        birthday: birthday || null
+      };
+
+      fetch(base + "/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            if (res.ok) {
+              statusEl.textContent = "注册成功，已自动登录";
+              statusEl.className = "success";
+              resultEl.textContent = JSON.stringify(data, null, 2);
+              if (data.access_token) {
+                setToken(data.access_token);
+                updateUserUI(data.user);
+              }
+              document.getElementById("regPassword").value = "";
+              document.getElementById("regEmail").value = "";
+              document.getElementById("regPhone").value = "";
+              document.getElementById("regNickname").value = "";
+              document.getElementById("regGender").value = "";
+              document.getElementById("regBirthday").value = "";
+            } else {
+              statusEl.textContent = data.detail || "注册失败";
+              statusEl.className = "error";
+              resultEl.textContent = JSON.stringify(data, null, 2);
+            }
+          });
+        })
+        .catch(function (err) {
+          statusEl.textContent = "请求失败（请确认后端已启动）";
+          statusEl.className = "error";
+          resultEl.textContent = err.message || String(err);
+        });
+    });
+
+    // 查看已注册用户（显示列表，并带数量）
+    document.getElementById("btnUsers").addEventListener("click", function () {
+      var url = getBase() + "/api/users";
+      var resultEl = document.getElementById("registerResult");
+      resultEl.textContent = "加载中…";
+      fetch(url)
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          var list = data.users || [];
+          var count = list.length;
+          resultEl.innerHTML = "<strong class=\"success\">共 " + count + " 个注册用户</strong>\n\n" + JSON.stringify(data, null, 2);
+        })
+        .catch(function (err) {
+          resultEl.textContent = "请求失败：" + (err.message || err);
+        });
+    });
+
+    // 查询用户数量（只突出显示数量，再附列表）
+    document.getElementById("btnCount").addEventListener("click", function () {
+      var url = getBase() + "/api/users";
+      var resultEl = document.getElementById("registerResult");
+      resultEl.textContent = "查询中…";
+      fetch(url)
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          var list = data.users || [];
+          var count = list.length;
+          resultEl.innerHTML = "<strong class=\"success\" style=\"font-size: 1.1rem;\">当前共有 " + count + " 个注册用户</strong>\n\n" + JSON.stringify(data, null, 2);
+        })
+        .catch(function (err) {
+          resultEl.textContent = "请求失败：" + (err.message || err);
+        });
+    });
+  </script>
+</body>
+</html>

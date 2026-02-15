@@ -1,0 +1,7 @@
+# 环境变量（含密码，勿提交）
+.env
+
+# 本地数据库与日志（勿提交）
+mini.db
+mini.db-journal
+mini.log

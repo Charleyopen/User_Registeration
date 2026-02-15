@@ -1,0 +1,16 @@
+# 不打包进镜像
+.git
+.gitignore
+__pycache__
+*.pyc
+*.pyo
+venv
+.venv
+.env
+*.db
+*.db-journal
+*.log
+.DS_Store
+README.md
+DOCKER.md
+index.html
